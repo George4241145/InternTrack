@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InternTrack | Learning Tracks</title>
+  <link rel="stylesheet" href="css/all.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> Intern<span>Track</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="tracks.html" class="active-link">Tracks</a>
+        <a href="companies.html">Companies</a>
+        <a href="how.html">How it works</a>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-cta" href="/login">Log in</a>
+        <a class="nav-cta" href="/register">Sign up</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Light/Dark Theme">☀ Light</button>
+        <a class="nav-cta" href="companies.html">Companies <span>↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section tracks-section page-min-height" id="tracks">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">CHOOSE YOUR DIRECTION</div>
+            <h2>Explore learning <span>tracks.</span></h2>
+            <p>Find the path that fits your interests, view requirements, and upload your CV to apply.</p>
+          </div>
+          <div class="track-count"><strong id="trackCount">06</strong><span>CAREER PATHS</span></div>
+        </div>
+        <div class="filter-bar">
+          <label class="search-box"><span>⌕</span><input type="search" id="trackSearch" placeholder="Search tracks or providers..."></label>
+          <div class="filter-buttons" id="filterButtons">
+            <button class="filter-btn active" data-filter="All">All tracks</button>
+            <button class="filter-btn" data-filter="Development">Development</button>
+            <button class="filter-btn" data-filter="Data & AI">Data & AI</button>
+            <button class="filter-btn" data-filter="Technology">Technology</button>
+          </div>
+        </div>
+        <div class="tracks-grid" id="tracksGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> Intern<span>Track</span></a>
+      <p>Connecting students with learning and training opportunities.</p>
+      <span>© 2026 InternTrack.</span>
+    </div>
+  </footer>
+
+  <!-- Track Modal -->
+  <div class="modal-backdrop" id="trackModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="modal-head">
+        <span class="modal-icon" id="modalIcon">✦</span>
+        <div>
+          <span class="eyebrow" id="modalCategory">TRACK DETAILS</span>
+          <h2 id="modalTitle">Track title</h2>
+          <p id="modalCompany"></p>
+        </div>
+      </div>
+      <p class="modal-description" id="modalDescription"></p>
+      <div class="detail-meta">
+        <div><small>DURATION</small><strong id="modalDuration"></strong></div>
+        <div><small>LEVEL</small><strong id="modalLevel"></strong></div>
+        <div><small>FORMAT</small><strong id="modalFormat"></strong></div>
+      </div>
+      <div class="modal-columns">
+        <div><h3>What you'll learn</h3><ul id="modalSkills"></ul></div>
+        <div><h3>Requirements</h3><ul id="modalRequirements"></ul></div>
+      </div>
+      <div class="application-area">
+        <h3>Ready to apply?</h3>
+        <p>Upload your CV in PDF, DOC, or DOCX format (maximum 5 MB).</p>
+        <label class="upload-box" for="cvInput">
+          <span class="upload-symbol">↥</span>
+          <strong id="fileLabel">Choose your CV</strong>
+          <small id="fileHint">Click to browse files from your device</small>
+          <input type="file" id="cvInput" accept=".pdf,.doc,.docx">
+        </label>
+        <p class="form-error" id="fileError" role="alert"></p>
+        <button class="btn btn-primary apply-button" id="applyButton">Submit application <span>→</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>

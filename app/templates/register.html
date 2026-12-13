@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Create account | InternTrack{% endblock %}
+{% block content %}
+<section class="auth-layout register-layout">
+  <div class="auth-story">
+    <div class="eyebrow"><span class="pulse"></span> START YOUR JOURNEY</div>
+    <h1>Make your skills<br><span>count.</span></h1>
+    <p>Create your student account and get one step closer to real-world experience.</p>
+    <div class="auth-feature-list"><div><b>01</b><span>Explore practical training opportunities.</span></div><div><b>02</b><span>Apply and follow your application status.</span></div><div><b>03</b><span>Build experience for your future career.</span></div></div>
+  </div>
+  <div class="auth-card-wrap"><div class="auth-card">
+    <div class="auth-card-mark">I</div><div class="eyebrow">STUDENT REGISTRATION</div><h2>Create your account</h2><p class="auth-subtitle">A few details to get you started.</p>
+    <form method="post" class="app-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="name">Full name</label><input id="name" name="name" autocomplete="name" placeholder="Your full name" required value="{{ request.form.get('name','') }}">
+      <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required value="{{ request.form.get('email','') }}">
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters" required>
+      <small class="field-hint">Use at least 10 characters, including uppercase, lowercase, and a number.</small>
+      <button class="btn btn-primary auth-submit" type="submit">Create account <span>→</span></button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    <a class="auth-back" href="/site/index.html">← Back to website</a>
+  </div></div>
+</section>
+{% endblock %}

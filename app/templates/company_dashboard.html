@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Company dashboard | InternTrack{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+    <div>
+        <div class="eyebrow"><span class="pulse"></span> COMPANY WORKSPACE</div>
+        <h1>Training <span>overview.</span></h1>
+        <p>Manage trainee attendance and submit or revise final evaluations.</p>
+    </div>
+    <div class="role-chip">Company supervisor</div>
+</section>
+
+<section class="stat-grid">
+    <article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Assigned trainees</span><strong>{{ trainings|length }}</strong><small>Across your opportunities</small></article>
+    <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Active training</span><strong>{{ trainings|selectattr('status','equalto','Active')|list|length }}</strong><small>Currently in progress</small></article>
+    <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">Evaluations submitted</span><strong>{{ trainings|selectattr('evaluation')|list|length }}</strong><small>Sent for university review</small></article>
+</section>
+
+<section class="panel-card">
+    <div class="panel-heading"><div><div class="eyebrow">YOUR TRAINEES</div><h2>Training records</h2><p>Record daily attendance and manage final evaluations.</p></div></div>
+    {% for t in trainings %}
+    <article class="trainee-card">
+        <div class="trainee-top">
+            <div><h3>{{ t.application.student.name }}</h3><p>{{ t.application.internship.title }} <span>·</span> {{ t.application.internship.company.name }}</p></div>
+            <span class="status-pill status-{{ t.status|lower }}">{{ t.status }}</span>
+        </div>
+        <div class="trainee-actions">
+            {% if t.status == 'Active' %}
+            <form method="post" action="{{ url_for('company.attendance', training_id=t.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Today’s attendance</label>
+                <select name="status"><option value="Present">Present</option><option value="Absent">Absent</option></select>
+                <input name="notes" placeholder="Optional note">
+                <button class="btn btn-primary btn-small">Save attendance</button>
+            </form>
+            {% elif t.status == 'NotStarted' %}
+            <p class="muted-dash">Waiting for the student to start this training period.</p>
+            {% endif %}
+
+            {% if t.evaluation and t.evaluation.status in ['Submitted', 'Approved'] %}
+            <div class="evaluation-result">
+                <span>Evaluation score</span><strong>{{ t.evaluation.score }}/100</strong>
+                <span class="status-pill status-{{ t.evaluation.status|lower }}">{{ t.evaluation.status }}</span>
+                {% if t.evaluation.comments %}<p>{{ t.evaluation.comments }}</p>{% endif %}
+            </div>
+            {% elif t.status == 'Active' and today > t.end_date and (not t.evaluation or t.evaluation.status == 'NeedsRevision') %}
+            <form method="post" action="{{ url_for('company.evaluation', training_id=t.id) }}" class="inline-form evaluation-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>{% if t.evaluation %}Revise final evaluation{% else %}Final evaluation{% endif %}</label>
+                <input type="number" name="score" min="0" max="100" value="{{ t.evaluation.score if t.evaluation else '' }}" placeholder="Score / 100" required>
+                <input name="comments" value="{{ t.evaluation.comments if t.evaluation else '' }}" placeholder="Evaluation comments">
+                <button class="btn btn-outline btn-small">{% if t.evaluation %}Resubmit evaluation{% else %}Submit evaluation{% endif %}</button>
+            </form>
+            {% elif t.status == 'Active' and not t.evaluation %}
+            <p class="muted-dash">Final evaluation will be available after {{ t.end_date.strftime('%d %b %Y') }}.</p>
+            {% elif t.evaluation and t.evaluation.status == 'NeedsRevision' %}
+            <p class="muted-dash">The university returned this evaluation. The training end date must have passed before resubmission.</p>
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">◎</div><h3>No trainees assigned yet</h3><p>When a student is accepted into one of your company’s opportunities, their training record will appear here.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

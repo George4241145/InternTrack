@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InternTrack | Training Companies</title>
+  <link rel="stylesheet" href="css/all.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> Intern<span>Track</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="tracks.html">Tracks</a>
+        <a href="companies.html" class="active-link">Companies</a>
+        <a href="how.html">How it works</a>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-cta" href="/login">Log in</a>
+        <a class="nav-cta" href="/register">Sign up</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Light/Dark Theme">☀ Light</button>
+        <a class="nav-cta" href="tracks.html">Explore tracks <span>↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="companies-section section page-min-height" id="companies">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">LEARN FROM THE INDUSTRY</div>
+            <h2>Our training <span>partners.</span></h2>
+            <p>Click on any company or academy below to view the open training tracks and apply directly.</p>
+          </div>
+          <div class="track-count"><strong id="companyCount">12</strong><span>PARTNERS</span></div>
+        </div>
+        <div class="companies-grid" id="companiesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> Intern<span>Track</span></a>
+      <p>Connecting students with learning and training opportunities.</p>
+      <span>© 2026 InternTrack.</span>
+    </div>
+  </footer>
+
+  <!-- Company Details & Open Tracks Modal -->
+  <div class="modal-backdrop" id="companyModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="compModalTitle">
+      <button class="modal-close" id="closeCompanyModal" aria-label="Close">×</button>
+      <div class="modal-head">
+        <span class="modal-icon" id="compModalLogo">NTI</span>
+        <div>
+          <span class="eyebrow" id="compModalCategory">TRAINING PARTNER</span>
+          <h2 id="compModalTitle">Company Name</h2>
+          <p id="compModalType"></p>
+        </div>
+      </div>
+      <p class="modal-description" id="compModalDesc"></p>
+
+      <div class="company-tracks-box">
+        <h3>Available Training Tracks & Courses</h3>
+        <p class="sub-hint">Select a track to apply with your CV:</p>
+        <div class="company-tracks-list" id="compModalTracks"></div>
+      </div>
+
+      <div class="application-area" id="companyApplyArea" style="display: none;">
+        <h3 id="selectedCompTrackTitle">Apply for Track</h3>
+        <p>Upload your CV in PDF, DOC, or DOCX format (maximum 5 MB).</p>
+        <label class="upload-box" for="compCvInput">
+          <span class="upload-symbol">↥</span>
+          <strong id="compFileLabel">Choose your CV</strong>
+          <small id="compFileHint">Click to browse files from your device</small>
+          <input type="file" id="compCvInput" accept=".pdf,.doc,.docx">
+        </label>
+        <p class="form-error" id="compFileError" role="alert"></p>
+        <button class="btn btn-primary apply-button" id="compApplyButton">Submit application <span>→</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>

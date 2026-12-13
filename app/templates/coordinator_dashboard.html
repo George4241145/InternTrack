@@ -1,0 +1,245 @@
+
+{% extends 'base.html' %}
+{% block title %}Management dashboard | InternTrack{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-heading">
+    <div>
+        <div class="eyebrow"><span class="pulse"></span> MANAGEMENT WORKSPACE</div>
+        <h1>Program <span>overview.</span></h1>
+        <p>Review applications, manage opportunities, and monitor training evaluations.</p>
+    </div>
+    <div class="role-chip">
+        {{ 'University supervisor' if current_user.role == 'university_supervisor' else 'Training coordinator' }}
+    </div>
+</section>
+
+<section class="stat-grid">
+    <article class="stat-card">
+        <span class="stat-icon">▤</span>
+        <span class="stat-label">Applications</span>
+        <strong>{{ applications|length }}</strong>
+        <small>All submitted applications</small>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon">◷</span>
+        <span class="stat-label">Pending applications</span>
+        <strong>{{ applications|selectattr('status','equalto','Pending')|list|length }}</strong>
+        <small>Require review</small>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon">⌁</span>
+        <span class="stat-label">Open opportunities</span>
+        <strong>{{ internships|selectattr('status','equalto','Open')|list|length }}</strong>
+        <small>Currently accepting applications</small>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon">✓</span>
+        <span class="stat-label">Evaluations</span>
+        <strong>{{ evaluations|length }}</strong>
+        <small>Submitted by companies</small>
+    </article>
+</section>
+
+{% if current_user.role == 'coordinator' %}
+<section class="panel-card create-panel">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">OPPORTUNITY MANAGEMENT</div>
+            <h2>Create an opportunity</h2>
+            <p>Publish a new training opportunity for students.</p>
+        </div>
+    </div>
+
+    <form method="post"
+          action="{{ url_for('coordinator.create_internship') }}"
+          class="create-grid">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+            <label>Training company</label>
+            <select name="company_id" required>
+                <option value="">Choose a company</option>
+                {% for company in companies %}
+                <option value="{{ company.id }}">{{ company.name }} (ID: {{ company.id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Opportunity title</label>
+            <input name="title" placeholder="e.g. Frontend Development Intern" required>
+        </div>
+
+        <div>
+            <label>Duration (days)</label>
+            <input type="number" name="duration_days" min="1" placeholder="30" required>
+        </div>
+
+        <div>
+            <label>Capacity</label>
+            <input type="number" name="capacity" min="1" placeholder="5" required>
+        </div>
+
+        <div class="field-wide">
+            <label>Description</label>
+            <textarea name="description" rows="3"
+                      placeholder="Describe the training opportunity..."
+                      required></textarea>
+        </div>
+
+        <div class="field-wide">
+            <button class="btn btn-primary">
+                Publish opportunity <span>→</span>
+            </button>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<section class="panel-card table-panel">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">APPLICATION REVIEW</div>
+            <h2>Recent applications</h2>
+            <p>Review candidate applications and make decisions.</p>
+        </div>
+    </div>
+
+    {% if applications %}
+    <div class="table-scroll">
+        <table class="app-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Opportunity</th>
+                    <th>Company</th>
+                    <th>Submitted</th>
+                    <th>CV</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in applications %}
+                {% set cv = a.documents|first if a.documents is defined else none %}
+
+                <tr>
+                    <td>
+                        <strong>{{ a.student.name }}</strong>
+                        <small class="table-sub">{{ a.student.email }}</small>
+                    </td>
+
+                    <td>{{ a.internship.title }}</td>
+                    <td>{{ a.internship.company.name }}</td>
+                    <td>{{ a.applied_at.strftime('%d %b %Y') }}</td>
+
+                    <td>
+                        {% if cv %}
+                        <div class="table-actions">
+                            <a class="mini-action mini-accept"
+                               href="{{ url_for('coordinator.application_cv', application_id=a.id, action='view') }}"
+                               target="_blank" rel="noopener">
+                                View CV
+                            </a>
+
+                            <a class="mini-action"
+                               href="{{ url_for('coordinator.application_cv', application_id=a.id, action='download') }}">
+                                Download
+                            </a>
+                        </div>
+                        {% else %}
+                        <span class="muted-dash">No CV</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="status-pill status-{{ a.status|lower }}">
+                            {{ a.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if current_user.role == 'coordinator' and a.status == 'Pending' %}
+                        <div class="table-actions">
+                            <form method="post"
+                                  action="{{ url_for('coordinator.decide_application', application_id=a.id, decision='accept') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="mini-action mini-accept">Accept</button>
+                            </form>
+
+                            <form method="post"
+                                  action="{{ url_for('coordinator.decide_application', application_id=a.id, decision='reject') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="mini-action mini-reject">Reject</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span class="muted-dash">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <h3>No applications yet</h3>
+        <p>Submitted applications will appear here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<section class="panel-card">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">TRAINING QUALITY</div>
+            <h2>Company evaluations</h2>
+            <p>Review final evaluations and approve completed training.</p>
+        </div>
+    </div>
+
+    {% for e in evaluations %}
+    <article class="evaluation-card">
+        <div>
+            <h3>{{ e.training.application.student.name }}</h3>
+            <p>{{ e.training.application.internship.title }} · {{ e.comments or 'No comments provided.' }}</p>
+        </div>
+
+        <div class="evaluation-score">
+            <strong>{{ e.score }}<small>/100</small></strong>
+            <span class="status-pill status-{{ e.status|lower }}">{{ e.status }}</span>
+        </div>
+
+        {% if current_user.role == 'university_supervisor' and e.status == 'Submitted' %}
+        <div class="table-actions">
+            <form method="post" action="{{ url_for('coordinator.approve_evaluation', evaluation_id=e.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-primary btn-small">Approve & complete</button>
+            </form>
+            <form method="post" action="{{ url_for('coordinator.return_evaluation_for_revision', evaluation_id=e.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline btn-small">Return for revision</button>
+            </form>
+        </div>
+        {% elif e.status == 'NeedsRevision' %}
+        <span class="muted-dash">Waiting for company revision</span>
+        {% endif %}
+    </article>
+
+    {% else %}
+    <div class="empty-state">
+        <p>No evaluations have been submitted yet.</p>
+    </div>
+    {% endfor %}
+</section>
+
+{% endblock %}

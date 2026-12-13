@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Log in | InternTrack{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-story">
+    <div class="eyebrow"><span class="pulse"></span> WELCOME BACK</div>
+    <h1>Your next chapter<br><span>starts here.</span></h1>
+    <p>Sign in to follow your applications, discover opportunities, and keep your training journey moving forward.</p>
+    <div class="auth-feature-list"><div><b>01</b><span>Track every application in one place.</span></div><div><b>02</b><span>Stay connected with your training progress.</span></div><div><b>03</b><span>Take the next step in your career journey.</span></div></div>
+  </div>
+  <div class="auth-card-wrap"><div class="auth-card">
+    <div class="auth-card-mark">I</div><div class="eyebrow">INTERNTRACK ACCOUNT</div><h2>Welcome back</h2><p class="auth-subtitle">Enter your account details to continue.</p>
+    <form method="post" class="app-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required value="{{ request.form.get('email','') }}">
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button class="btn btn-primary auth-submit" type="submit">Sign in <span>→</span></button>
+    </form>
+    <p class="auth-switch">New to InternTrack? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    <a class="auth-back" href="/site/index.html">← Back to website</a>
+  </div></div>
+</section>
+{% endblock %}

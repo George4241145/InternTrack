@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b18">
+  <title>{% block title %}InternTrack{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site/css/all.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site/css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app-ui.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="app-shell">
+<header class="site-header app-header">
+  <nav class="navbar container app-navbar">
+    <a class="brand" href="/site/index.html"><span class="brand-mark">I</span> Intern<span>Track</span></a>
+    <button class="menu-toggle" id="appMenuToggle" aria-label="Open navigation">☰</button>
+    <div class="nav-links app-nav-links" id="appNavLinks">
+      <a href="/site/index.html">Home</a><a href="/site/tracks.html">Tracks</a><a href="/site/companies.html">Companies</a><a href="/site/how.html">How it works</a>
+    </div>
+    <div class="nav-actions app-nav-actions">
+      {% if current_user.is_authenticated %}
+        <span class="app-user-chip">{{ current_user.name }}</span>
+        <a class="nav-cta" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="app-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-cta" type="submit">Log out</button></form>
+      {% else %}
+        <a class="nav-cta" href="{{ url_for('auth.login') }}">Log in</a><a class="nav-cta app-nav-primary" href="{{ url_for('auth.register') }}">Create account</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+<main class="app-main">
+  <div class="container app-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="app-alert-stack">{% for category, message in messages %}<div class="app-alert app-alert-{{ category }}" role="status"><span>{{ message }}</span><button type="button" class="app-alert-close" aria-label="Dismiss">×</button></div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer class="app-footer"><div class="container"><span>© 2026 InternTrack</span><span>Explore. Learn. Achieve.</span></div></footer>
+<script>
+(() => {
+ const toggle=document.getElementById('appMenuToggle'), links=document.getElementById('appNavLinks');
+ if(toggle && links) toggle.addEventListener('click',()=>links.classList.toggle('is-open'));
+ document.querySelectorAll('.app-alert-close').forEach(btn=>btn.addEventListener('click',()=>btn.parentElement.remove()));
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body></html>
